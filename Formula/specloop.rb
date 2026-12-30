@@ -2,7 +2,7 @@ class Specloop < Formula
   desc "Turns requirements into tested code and keeps the two in step"
   homepage "https://github.com/balram-chauhan/specloop"
   url "https://github.com/balram-chauhan/specloop/releases/download/v0.7.0/specloop.jar"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "4795867d364583562f6de08f7d6849f91a2edf7feee14b354b46bec9d8577906"
   license "MIT"
 
   depends_on "openjdk@25"
