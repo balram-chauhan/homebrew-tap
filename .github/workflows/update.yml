@@ -1,0 +1,40 @@
+# Points the formula at the latest release of specloop, tries it on a Mac, and saves it if it works.
+# It only runs when someone presses "Run workflow".
+name: Update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Point the formula at the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=balram-chauhan/specloop
+          tag=$(gh release view --repo "$repo" --json tagName --jq .tagName)
+          gh release download "$tag" --repo "$repo" --pattern specloop.jar --dir "$RUNNER_TEMP"
+          sum=$(shasum -a 256 "$RUNNER_TEMP/specloop.jar" | cut -d ' ' -f 1)
+          sed -i '' -E \
+            -e "s|releases/download/v[^/]+/|releases/download/$tag/|" \
+            -e "s|sha256 \"[0-9a-f]+\"|sha256 \"$sum\"|" Formula/specloop.rb
+          cat Formula/specloop.rb
+      - name: Install it and try it
+        run: |
+          brew tap-new --no-git local/try
+          cp Formula/specloop.rb "$(brew --repository local/try)/Formula/"
+          brew install local/try/specloop
+          brew test local/try/specloop
+      - name: Save it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula
+          git diff --cached --quiet || git commit -m "$(grep -oE 'v[0-9][^/]*' Formula/specloop.rb | head -1)"
+          git push
